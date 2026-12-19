@@ -21,9 +21,12 @@ typedef rd_xtn #(8) read_xtn;
  `include "rd_monitor.sv"
  `include "rd_seqs.sv"
  `include "rd_agt.sv"
+  `include "virtual_sequencer.sv"
+  `include "fifo_scoreboard.sv"
+typedef fifo_scoreboard #(8,16) scoreboard;
  `include "env_config.sv"
  `include "env.sv"
+`include "virtual_sequence.sv"
 `include "test_lib.sv"
 
 endpackage
-
