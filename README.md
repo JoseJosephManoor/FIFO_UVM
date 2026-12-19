@@ -192,7 +192,7 @@ make clean
 
 ## Coverage Report
 
-- Live report: https://josejosephmanoor.github.io/fifo_uvm/
+- Live report: https://josejosephmanoor.github.io/FIFO_UVM/
 - Source files: [`docs/index.html`](docs/index.html) (entry page) and [`docs/urgReport/`](docs/urgReport/)
 
 The report is the merged result of `fill_drain_test`, `simult_rw_test` and `mid_reset_test`, generated with `make regress` (URG).
