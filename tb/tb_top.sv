@@ -36,7 +36,9 @@ begin
    uvm_config_db #(virtual rd_if)::set(null,"*","rd_if",read_if); 
    //run test
   // run_test("rst_agt_test");
-     run_test("base_test");
+     run_test();
 end
 endmodule
+
+
 
