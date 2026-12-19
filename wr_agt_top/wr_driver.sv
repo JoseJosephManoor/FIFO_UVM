@@ -14,10 +14,10 @@ function void connect_phase(uvm_phase phase);
    vif=m_cfg.vif;
 endfunction
 task run_phase(uvm_phase phase);
-   vif.drv_cb.wr_en<=0;
-   vif.drv_cb.wr_data<=0;
-   @(vif.drv_cb);
-   forever begin
+   forever 
+   begin
+      vif.drv_cb.wr_en<=0;
+      vif.drv_cb.wr_data<=0;
       seq_item_port.get_next_item(req);
       drive(req);
       seq_item_port.item_done();
@@ -34,3 +34,4 @@ function void report_phase(uvm_phase phase);
    `uvm_info(get_full_name(),$sformatf("Report: Write driver sent %0d transactions",m_cfg.wr_drv_data),UVM_LOW)
 endfunction
 endclass
+
