@@ -3,6 +3,8 @@ class env extends uvm_env;
 rst_agt reset_agt;
 wr_agt write_agt;
 rd_agt read_agt;
+scoreboard sb;
+virtual_sequencer v_seqrh;
 env_config m_cfg;
 function new(string name="env",  uvm_component parent);
    super.new(name,parent);
@@ -26,5 +28,27 @@ function void build_phase(uvm_phase phase);
       uvm_config_db #(rd_agt_config)::set(this,"*","rd_agt_config",m_cfg.rd_cfg);
       read_agt=rd_agt::type_id::create("read_agt",this);    
    end
+   if(m_cfg.has_scoreboard)
+   begin
+     sb=scoreboard::type_id::create("sb",this);
+   end
+   if(m_cfg.has_virtual_sequencer)
+     v_seqrh=virtual_sequencer::type_id::create("v_seqrh",this);
 endfunction
+
+function void connect_phase(uvm_phase phase);
+   if(m_cfg.has_scoreboard)
+   begin
+      reset_agt.monh.ap.connect(sb.imp_rst);
+      write_agt.monh.ap.connect(sb.imp_wr);
+      read_agt.monh.ap.connect(sb.imp_rd);
+   end
+   if(m_cfg.has_virtual_sequencer)
+   begin
+      v_seqrh.wr_seqrh=write_agt.seqrh;
+      v_seqrh.rd_seqrh=read_agt.seqrh;
+      v_seqrh.rst_seqrh=reset_agt.seqrh;
+   end
+endfunction
+
 endclass
