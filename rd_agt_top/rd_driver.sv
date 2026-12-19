@@ -14,9 +14,9 @@ function void connect_phase(uvm_phase phase);
    vif=m_cfg.vif;
 endfunction
 task run_phase(uvm_phase phase);
-   vif.drv_cb.rd_en<=0;
-   @(vif.drv_cb);
-   forever begin
+
+  forever begin
+      vif.drv_cb.rd_en<=0;
       seq_item_port.get_next_item(req);
       drive(req);
       seq_item_port.item_done();
@@ -32,4 +32,3 @@ function void report_phase(uvm_phase phase);
    `uvm_info(get_full_name(),$sformatf("Report: Data driver sent %0d transactionct",m_cfg.rd_drv_data),UVM_LOW)
 endfunction
 endclass
-
