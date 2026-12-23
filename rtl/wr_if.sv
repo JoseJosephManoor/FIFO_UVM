@@ -1,39 +1,44 @@
-//interface for read agent
-interface rd_if#(parameter DATA_WIDTH=8) (input logic rclk,input logic reset);
-//signals list for read agent
-logic rd_en;
-logic underflow;
-logic empty;
-logic[DATA_WIDTH-1:0] rd_data;
-//Clocking block for driver
-clocking drv_cb @(posedge rclk);
+//interface for write agent
+interface wr_if#(parameter DATA_WIDTH=8)(
+input logic wclk,
+input logic reset);
+//signal list
+logic overflow;
+logic[DATA_WIDTH-1:0] wr_data;
+logic full;
+logic wr_en;
+//clocking block for driver
+clocking drv_cb @(posedge wclk);
    default input #1step output #1;
    input reset;
-   output rd_en;
+   output wr_data;
+   output wr_en;
 endclocking
 //clocking block for monitor
-clocking mon_cb @(posedge rclk);
+clocking mon_cb @(posedge wclk);
    default input #1step output #1;
-   input reset, rd_en, underflow, rd_data, empty;
+   input reset, overflow, wr_data, wr_en,full;
 endclocking
-initial rd_en=0;
-
-
-//Modports for driver and monitor respectively
+initial 
+begin
+   wr_en=0;
+   wr_data=0;
+end
+//modports for driver and monitor
 modport DRV(clocking drv_cb);
 modport MON(clocking mon_cb);
 
 //Assertions
-property underflow_appt;
-   @(posedge rclk) disable iff (reset) underflow ==  $past(rd_en && empty , 1);
+property overflow_appt;
+   @(posedge wclk) disable iff (reset) overflow ==  $past(wr_en && full , 1);
 endproperty
 
 property flag_rst_appt;
-   @(posedge rclk) reset |-> (!underflow && empty);
+   @(posedge wclk) reset |-> (!overflow && !full);
 endproperty
 
-a_overflow: assert property(underflow_appt)
-            else $error("underflow flag is not working");
+a_overflow: assert property(overflow_appt)
+            else $error("Overflow flag is not working");
 
 
 a_flag_rst: assert property(flag_rst_appt)
@@ -42,17 +47,17 @@ a_flag_rst: assert property(flag_rst_appt)
 
 //coverage
 
-property underflow_cppt;
-  @(posedge rclk) disable iff(reset) underflow;
+property overflow_cppt;
+  @(posedge wclk) disable iff(reset) overflow;
 endproperty 
 
-property empty_cppt;
-  @(posedge rclk) disable iff(reset) empty;
+property full_cppt;
+  @(posedge wclk) disable iff(reset) full;
 endproperty
 
-c_underflow: cover property(underflow_cppt);
-c_empty: cover property(empty_cppt);
-
+c_overflow: cover property(overflow_cppt);
+c_full: cover property(full_cppt);
 endinterface
+
 
 
