@@ -9,12 +9,13 @@ TEST      ?= fill_drain_test
 SEED      ?= 1
 TESTS     := fill_drain_test simult_rw_test mid_reset_test
 
-FLAGS := --binary -j 8 --timescale 1ns/1ps --assert --coverage-user \
-	+define+UVM_NO_DPI -Wno-fatal --top-module tb_top -Mdir $(BUILD)
+FLAGS := --binary -j 8 --vpi --timescale 1ns/1ps --assert --coverage-user \
+	+define+UVM_HDL_NO_DPI -Wno-fatal \
+	-CFLAGS -I$(UVM_HOME)/src/dpi --top-module tb_top -Mdir $(BUILD)
 INC := +incdir+$(UVM_HOME)/src +incdir+../tb +incdir+../test \
 	+incdir+../wr_agt_top +incdir+../rd_agt_top +incdir+../rst_agt_top
 SRC := $(UVM_HOME)/src/uvm_pkg.sv ../rtl/*.sv ../rtl/fifo.v \
-	../test/fifo_pkg.sv ../tb/tb_top.sv
+	../test/fifo_pkg.sv ../tb/tb_top.sv $(CURDIR)/uvm_dpi_verilator.cc
 
 .PHONY: compile run regress
 
