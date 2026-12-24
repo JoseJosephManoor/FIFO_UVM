@@ -1,0 +1,47 @@
+# Verilator flow for the FIFO UVM testbench. Run from the sim/ folder:
+#   make -f Makefile.verilator regress
+
+# "?=" means: use this value unless one is given on the command line
+VERILATOR ?= $(HOME)/tools/verilator-5.054/bin/verilator
+UVM_HOME  ?= $(HOME)/uvm
+BUILD     ?= $(HOME)/projects/fifo_build
+TEST      ?= fill_drain_test
+SEED      ?= 1
+TESTS     := fill_drain_test simult_rw_test mid_reset_test
+
+FLAGS := --binary -j 8 --timescale 1ns/1ps --assert --coverage-user \
+	+define+UVM_NO_DPI -Wno-fatal --top-module tb_top -Mdir $(BUILD)
+INC := +incdir+$(UVM_HOME)/src +incdir+../tb +incdir+../test \
+	+incdir+../wr_agt_top +incdir+../rd_agt_top +incdir+../rst_agt_top
+SRC := $(UVM_HOME)/src/uvm_pkg.sv ../rtl/*.sv ../rtl/fifo.v \
+	../test/fifo_pkg.sv ../tb/tb_top.sv
+
+.PHONY: compile run regress
+
+compile:
+	mkdir -p $(BUILD)
+	$(VERILATOR) $(FLAGS) $(INC) $(SRC) > $(BUILD)/compile.log 2>&1 \
+		|| { grep "^%Error" $(BUILD)/compile.log; exit 1; }
+
+# A test passes only if the simulator exits cleanly, prints no %Error,
+# and the UVM summary shows zero errors and zero fatals.
+run:
+	@cd $(BUILD) && { \
+	./Vtb_top +UVM_TESTNAME=$(TEST) +verilator+seed+$(SEED) \
+		+verilator+coverage+file+cov_$(TEST).dat > $(TEST).log 2>&1; \
+	status=$$?; \
+	if [ $$status -eq 0 ] \
+		&& ! grep -q "^%Error" $(TEST).log \
+		&& grep -Eq "^UVM_ERROR : +0$$" $(TEST).log \
+		&& grep -Eq "^UVM_FATAL : +0$$" $(TEST).log; \
+	then echo "PASS $(TEST) seed=$(SEED)"; \
+	else echo "FAIL $(TEST) seed=$(SEED), see $(BUILD)/$(TEST).log"; exit 1; \
+	fi; }
+
+# Runs every test even if one fails, then fails if any did
+regress: compile
+	@failed=0; \
+	for t in $(TESTS); do \
+		$(MAKE) --no-print-directory -f $(firstword $(MAKEFILE_LIST)) run TEST=$$t || failed=1; \
+	done; \
+	exit $$failed
