@@ -10,7 +10,7 @@ class wr_seqs extends uvm_sequence #(write_xtn);
     begin
        write_xtn req=write_xtn::type_id::create("req");
        start_item(req);
-       if(!req.randomize with {wr_en==en;})
+       if(!req.randomize() with {wr_en==en;})
           `uvm_error(get_type_name(),"Unable to randomize data ")
        finish_item(req);
        end

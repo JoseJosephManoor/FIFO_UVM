@@ -9,7 +9,7 @@ endfunction
 task body();
    rst_xtn req=rst_xtn::type_id::create("req");
    start_item(req);
-   if(!req.randomize with {hold==local::hold; gap==local::gap;})
+   if(!req.randomize() with {hold==local::hold; gap==local::gap;})
       `uvm_error(get_type_name(),"Unable to randomize req acoording to the requiirements")
    finish_item(req);
 endtask

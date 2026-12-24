@@ -10,7 +10,7 @@ class rd_seqs extends uvm_sequence#(read_xtn);
    repeat(n) 
    begin
    start_item(req);
-   if(!req.randomize with {rd_en==local::en;})
+   if(!req.randomize() with {rd_en==local::en;})
       `uvm_error(get_type_name(),"The transaction is not randomized");
    finish_item(req);
    end
