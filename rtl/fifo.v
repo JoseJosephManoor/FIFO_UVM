@@ -35,7 +35,7 @@ begin
    if(reset)
    begin
       wr_ptr<={(PTR_WIDTH+1){1'b0}};
-      overflow<=0;
+      overflow<=1'b0;
    end
    else
    begin
@@ -54,7 +54,7 @@ begin
    if(reset)
    begin
       rd_ptr<={(PTR_WIDTH+1){1'b0}};
-      underflow<=0;
+      underflow<=1'b0;
       rd_data<={`DATA_WIDTH{1'b0}};
    end
    else 
